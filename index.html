@@ -6,9 +6,11 @@ const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
 const tf=async(u,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{cache:'no-store',signal:c.signal});if(!r.ok)throw Error('net');return new Uint8Array(await r.arrayBuffer())}finally{clearTimeout(t)}},hx=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
 /* nooca cusub waa la qaataa oo keliya marka uu dhammaystiran yahay; haddii kale kii hore ayaa furma */
 let mem=null;async function a1(){if(mem)return mem;let c=null,o=null,v=null;try{c=await caches.open('amapp-1');const m=await c.match('a1.bin');if(m)o=new Uint8Array(await m.arrayBuffer())}catch(e){}
-const oh=o?await hx(o):'';try{v=JSON.parse(new TextDecoder().decode(await tf('v.json?t='+Date.now(),o?3000:15000)))}catch(e){}
-if(o&&(!v||v.h===oh))return mem=o;
-try{const n=await tf('a1.bin?v='+(v?v.h.slice(0,12):Date.now()),o?20000:90000);if(v&&await hx(n)!==v.h)throw Error('net');try{await c.put('a1.bin',new Response(n))}catch(e){}return mem=n}catch(e){if(o)return mem=o;throw Error('net')}}
+const get=async()=>{const oh=o?await hx(o):'';try{v=JSON.parse(new TextDecoder().decode(await tf('v.json?t='+Date.now(),15000)))}catch(e){}
+if(o&&(!v||v.h===oh))return o;const n=await tf('a1.bin?v='+(v?v.h.slice(0,12):Date.now()),180000);if(v&&await hx(n)!==v.h)throw Error('net');try{await c.put('a1.bin',new Response(n))}catch(e){}return n};
+/* kii kaydsanaa isla markiiba waa furmaa; kan cusub gadaal ayuu ka soo degayaa, furitaanka xiga ayuu shaqeeyaa */
+if(o){setTimeout(()=>get().catch(()=>{}),4000);return mem=o}
+return mem=await get()}
 async function dec(n,k){const b=n==='a1.bin'?await a1():await tf(n+'?t='+Date.now(),180000),h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('amiin-magan:'+k)),c=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']);try{return await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},c,b.slice(12))}catch(e){throw Error('kod')}}
 const why=e=>$('e').textContent=e.message==='kod'?'Koodhku ma saxna.':'Lama gaari karo. Hubi internetka.';
 async function run(k){const J=JSON.parse(await new Response(new Blob([await dec('a1.bin',k)]).stream().pipeThrough(new DecompressionStream('gzip'))).text()),u=(n,t)=>URL.createObjectURL(new Blob([J[n]],{type:t+';charset=utf-8'}));
